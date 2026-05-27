@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#0b1e33">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Radar SST">
+<title>Conexão Segura · Radar Psicossocial · Rio Ave</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap');
+
+  :root {
+    --azul:     #0b1e33;
+    --azul2:    #1a3a5c;
+    --laranja:  #e8541a;
+    --laranja2: #ff7043;
+    --verde:    #1db96a;
+    --amarelo:  #f5a623;
+    --vermelho: #e53e3e;
+    --texto:    #e8f0f8;
+    --suave:    #7a9bb5;
+    --card:     rgba(255,255,255,0.055);
+    --borda:    rgba(255,255,255,0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    min-height: 100%;
+    background: var(--azul);
+    color: var(--texto);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    overscroll-behavior: none;
+  }
+
+  /* Fundo animado */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 10% 0%, rgba(232,84,26,0.18) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 90% 100%, rgba(26,58,92,0.8) 0%, transparent 70%),
+      radial-gradient(ellipse 100% 80% at 50% 50%, #0b1e33 0%, #071422 100%);
+    pointer-events: none;
+  }
+
+  /* grade sutil */
+  body::after {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    background-image: linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+
+  #app { position: relative; z-index: 1; min-height: 100vh; }
+
+  /* ===== HEADER ===== */
+  .header {
+    padding: 14px 20px;
+    display: flex; align-items: center; gap: 14px;
+    background: rgba(11,30,51,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--borda);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo-icon {
+    width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--laranja), var(--laranja2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    box-shadow: 0 4px 14px rgba(232,84,26,0.4);
+  }
+  .logo-text { flex: 1; }
+  .logo-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 14px; letter-spacing: 1.5px;
+    text-transform: uppercase; color: #fff;
+    line-height: 1.2;
+  }
+  .logo-sub { font-size: 11px; color: var(--suave); letter-spacing: 0.5px; }
+  .data-badge {
+    font-size: 11px; color: var(--suave);
+    background: var(--card); border: 1px solid var(--borda);
+    border-radius: 20px; padding: 4px 10px;
+  }
+
+  /* ===== TELAS ===== */
+  .tela { display: none; padding: 24px 18px 40px; max-width: 640px; margin: 0 auto; }
+  .tela.ativa { display: block; animation: fadeUp .35s ease; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== HERO (início) ===== */
+  .hero { text-align: center; padding: 32px 0 28px; }
+  .hero-icon { font-size: 64px; margin-bottom: 16px; display: block; animation: pulse 3s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
+  .hero h1 {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: 28px; color: #fff; margin-bottom: 8px;
+  }
+  .hero p { color: var(--suave); font-size: 15px; line-height: 1.65; }
+  .hero strong { color: var(--texto); }
+
+  /* ===== CARDS ===== */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--borda);
+    border-radius: 18px; padding: 22px; margin-bottom: 18px;
+  }
+  .card-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 1.2px;
+    text-transform: uppercase; color: var(--suave); margin-bottom: 14px;
+  }
+
+  /* ===== INPUTS ===== */
+  .campo { margin-bottom: 14px; }
+  .campo label { display: block; font-size: 12px; color: var(--suave); margin-bottom: 6px; font-weight: 500; }
+  .campo input {
+    width: 100%; padding: 11px 14px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid var(--borda);
+    border-radius: 10px; color: #fff;
+    font-size: 15px; font-family: 'DM Sans', sans-serif;
+    outline: none; transition: border .2s, background .2s;
+  }
+  .campo input:focus {
+    border-color: var(--laranja);
+    background: rgba(232,84,26,0.08);
+  }
+  .campo input::placeholder { color: rgba(255,255,255,0.25); }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* ===== BOTÃO PRINCIPAL ===== */
+  .btn {
+    width: 100%; padding: 15px; border: none; border-radius: 12px;
+    font-size: 15px; font-weight: 700; font-family: 'DM Sans', sans-serif;
+    cursor: pointer; transition: all .2s; letter-spacing: 0.5px;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--laranja), var(--laranja2));
+    color: #fff;
+    box-shadow: 0 6px 20px rgba(232,84,26,0.35);
+  }
+  .btn-primary:active { transform: scale(.98); }
+  .btn-primary:disabled { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.3); box-shadow: none; cursor: not-allowed; }
+  .btn-secondary {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid var(--borda);
+    color: var(--texto);
+  }
+
+  /* ===== PROGRESSO ===== */
+  .progresso-wrap { margin-bottom: 22px; }
+  .progresso-info { display: flex; justify-content: space-between; font-size: 12px; color: var(--suave); margin-bottom: 8px; }
+  .barra { height: 5px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden; }
+  .barra-fill { height: 100%; background: linear-gradient(90deg, var(--laranja), var(--laranja2)); border-radius: 99px; transition: width .4s ease; }
+
+  /* ===== CATEGORIA HEADER ===== */
+  .cat-header {
+    display: flex; align-items: center; gap: 14px;
+    padding: 16px 18px; border-radius: 14px; margin-bottom: 18px;
+    border: 1px solid;
+  }
+  .cat-icon { font-size: 30px; }
+  .cat-titulo { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 18px; color: #fff; }
+  .cat-sub { font-size: 12px; color: var(--suave); }
+
+  /* ===== LEGENDA ===== */
+  .legenda { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+  .leg-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--suave); }
+  .leg-dot { width: 9px; height: 9px; border-radius: 50%; }
+
+  /* ===== CARD INDICADOR ===== */
+  .indicador-card {
+    border: 1px solid var(--borda);
+    border-radius: 14px; padding: 16px; margin-bottom: 12px;
+    transition: all .2s;
+  }
+  .indicador-texto { font-size: 14px; line-height: 1.55; color: #d8e8f4; margin-bottom: 14px; }
+  .opcoes { display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; }
+  .opcao-btn {
+    padding: 9px 4px; border-radius: 9px; border: 1px solid;
+    font-size: 11px; font-weight: 500; font-family: 'DM Sans', sans-serif;
+    cursor: pointer; transition: all .15s; text-align: center;
+    line-height: 1.2;
+  }
+
+  /* ===== RESULTADO ===== */
+  .risco-card {
+    border-radius: 20px; padding: 28px; margin-bottom: 22px;
+    text-align: center; border: 2px solid;
+  }
+  .risco-emoji { font-size: 52px; margin-bottom: 12px; }
+  .risco-label {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: 22px; margin-bottom: 6px;
+  }
+  .risco-pts { font-size: 13px; color: var(--suave); margin-bottom: 18px; }
+  .risco-acao {
+    background: rgba(0,0,0,0.3); border-radius: 12px; padding: 14px 16px;
+    font-size: 14px; line-height: 1.6; color: #d8e8f4;
+  }
+  .risco-acao strong { color: #fff; }
+
+  .det-titulo { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--suave); margin-bottom: 14px; }
+  .det-item {
+    background: var(--card); border: 1px solid var(--borda);
+    border-radius: 10px; padding: 12px 16px; margin-bottom: 10px;
+  }
+  .det-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .det-nome { font-size: 14px; font-weight: 600; }
+  .det-pts { font-size: 13px; font-weight: 700; }
+  .mini-barra { height: 5px; background: rgba(255,255,255,0.1); border-radius: 99px; }
+  .mini-fill { height: 100%; border-radius: 99px; transition: width .5s ease; }
+
+  .alertas-card {
+    background: rgba(232,84,26,0.07);
+    border: 1px solid rgba(232,84,26,0.3);
+    border-radius: 14px; padding: 18px; margin-bottom: 20px;
+  }
+  .alertas-titulo { font-size: 12px; font-weight: 700; color: var(--laranja); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+  .alerta-item { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 13px; }
+  .alerta-item:last-child { border-bottom: none; }
+  .nivel-badge { border-radius: 6px; padding: 2px 8px; font-size: 11px; font-weight: 700; color: #fff; flex-shrink: 0; }
+
+  .dados-card {
+    background: var(--card); border: 1px solid var(--borda);
+    border-radius: 14px; padding: 18px; margin-bottom: 20px;
+  }
+  .dado-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 14px; }
+  .dado-row:last-child { border-bottom: none; }
+  .dado-label { color: var(--suave); }
+  .dado-valor { font-weight: 600; color: #fff; }
+
+  .btns-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: #1db96a; color: #fff; border-radius: 30px; padding: 12px 24px;
+    font-size: 14px; font-weight: 600; z-index: 999;
+    transition: transform .3s ease; white-space: nowrap;
+    box-shadow: 0 8px 24px rgba(29,185,106,0.4);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ===== INSTRUÇÕES SALVAR ===== */
+  .instrucoes {
+    background: rgba(29,185,106,0.08); border: 1px solid rgba(29,185,106,0.3);
+    border-radius: 14px; padding: 18px; margin-top: 18px;
+  }
+  .instrucoes h3 { font-size: 14px; font-weight: 700; color: var(--verde); margin-bottom: 10px; }
+  .instrucoes ol { padding-left: 18px; }
+  .instrucoes li { font-size: 13px; color: var(--suave); margin-bottom: 6px; line-height: 1.5; }
+  .instrucoes li strong { color: var(--texto); }
+
+  /* ===== SCROLLBAR ===== */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="logo-icon">📡</div>
+    <div class="logo-text">
+      <div class="logo-title">Conexão Segura</div>
+      <div class="logo-sub">Radar Psicossocial · Rio Ave</div>
+    </div>
+    <div class="data-badge" id="dataHoje"></div>
+  </div>
+
+  <!-- TELA 1: INÍCIO -->
+  <div class="tela ativa" id="tela-inicio">
+    <div class="hero">
+      <span class="hero-icon">🛡️</span>
+      <h1>Radar Psicossocial</h1>
+      <p>Ferramenta para <strong>mestres e encarregados</strong> identificarem sinais de risco no trabalhador — antes que vire acidente.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Dados da Avaliação</div>
+
+      <div class="campo">
+        <label>Nome do Trabalhador *</label>
+        <input type="text" id="nome" placeholder="Ex: João Silva" autocomplete="off">
+      </div>
+      <div class="grid2">
+        <div class="campo">
+          <label>Cargo / Função</label>
+          <input type="text" id="cargo" placeholder="Ex: Operador">
+        </div>
+        <div class="campo">
+          <label>Setor</label>
+          <input type="text" id="setor" placeholder="Ex: Produção">
+        </div>
+      </div>
+      <div class="campo">
+        <label>Seu nome (Mestre / Encarregado) *</label>
+        <input type="text" id="mestre" placeholder="Seu nome completo" autocomplete="off">
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="btnIniciar" onclick="iniciar()" disabled>
+      Iniciar Avaliação →
+    </button>
+
+    <div class="instrucoes" style="margin-top:20px;">
+      <h3>📲 Como salvar no celular (Android)</h3>
+      <ol>
+        <li>Abra este arquivo no <strong>Google Chrome</strong></li>
+        <li>Toque nos <strong>3 pontinhos</strong> (canto superior direito)</li>
+        <li>Selecione <strong>"Adicionar à tela inicial"</strong></li>
+        <li>Toque em <strong>"Adicionar"</strong> — pronto!</li>
+        <li>O app aparece na sua tela como qualquer outro aplicativo ✅</li>
+        <li>Funciona <strong>100% offline</strong>, sem internet</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- TELA 2: AVALIAÇÃO -->
+  <div class="tela" id="tela-avaliacao">
+    <div class="progresso-wrap">
+      <div class="progresso-info">
+        <span id="prog-texto">Categoria 1 de 4</span>
+        <span id="prog-resp">0 / 16 respondidos</span>
+      </div>
+      <div class="barra"><div class="barra-fill" id="barra-fill" style="width:0%"></div></div>
+    </div>
+
+    <div class="cat-header" id="cat-header">
+      <div class="cat-icon" id="cat-icon"></div>
+      <div>
+        <div class="cat-titulo" id="cat-titulo"></div>
+        <div class="cat-sub">Avalie cada indicador abaixo</div>
+      </div>
+    </div>
+
+    <div class="legenda">
+      <div class="leg-item"><div class="leg-dot" style="background:#555"></div> Não observado</div>
+      <div class="leg-item"><div class="leg-dot" style="background:var(--verde)"></div> Leve</div>
+      <div class="leg-item"><div class="leg-dot" style="background:var(--amarelo)"></div> Moderado</div>
+      <div class="leg-item"><div class="leg-dot" style="background:var(--vermelho)"></div> Grave</div>
+    </div>
+
+    <div id="indicadores-lista"></div>
+
+    <button class="btn btn-primary" id="btnProximo" onclick="proximo()" disabled style="margin-top:8px;">
+      Próxima Categoria →
+    </button>
+  </div>
+
+  <!-- TELA 3: RESULTADO -->
+  <div class="tela" id="tela-resultado">
+    <div class="risco-card" id="risco-card">
+      <div class="risco-emoji" id="risco-emoji"></div>
+      <div class="risco-label" id="risco-label"></div>
+      <div class="risco-pts" id="risco-pts"></div>
+      <div class="risco-acao" id="risco-acao"></div>
+    </div>
+
+    <div class="dados-card">
+      <div class="card-label" style="margin-bottom:10px;">Dados da Avaliação</div>
+      <div id="dados-resultado"></div>
+    </div>
+
+    <div class="det-titulo">Detalhamento por Área</div>
+    <div id="detalhe-cats"></div>
+
+    <div id="alertas-wrap"></div>
+
+    <div class="btns-row">
+      <button class="btn btn-secondary" onclick="novaAvaliacao()">↩ Nova Avaliação</button>
+      <button class="btn btn-primary" onclick="compartilhar()">📤 Compartilhar</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== DADOS =====
+var CATEGORIAS = [
+  {
+    nome: 'Comportamento', icone: '👤',
+    cor: '#e8541a', corBg: 'rgba(232,84,26,0.15)', corBorda: 'rgba(232,84,26,0.35)',
+    itens: [
+      'Está mais quieto ou isolado que o normal',
+      'Demonstra irritabilidade ou agressividade incomum',
+      'Chega atrasado ou falta com frequência',
+      'Parece distraído ou com a cabeça em outro lugar',
+    ]
+  },
+  {
+    nome: 'Produtividade', icone: '⚙️',
+    cor: '#3b9fd4', corBg: 'rgba(59,159,212,0.12)', corBorda: 'rgba(59,159,212,0.35)',
+    itens: [
+      'Cometeu erros que não são do seu perfil',
+      'Está mais lento que o habitual nas tarefas',
+      'Ignora normas de segurança que sempre respeitou',
+      'Apresenta dificuldade de concentração',
+    ]
+  },
+  {
+    nome: 'Saúde e Bem-estar', icone: '🫀',
+    cor: '#1db96a', corBg: 'rgba(29,185,106,0.12)', corBorda: 'rgba(29,185,106,0.35)',
+    itens: [
+      'Relata cansaço excessivo ou diz não dormir bem',
+      'Menciona dores de cabeça, estômago ou outros sintomas',
+      'Aparenta tristeza, abatimento ou desmotivação visível',
+      'Perdeu ou ganhou peso visivelmente',
+    ]
+  },
+  {
+    nome: 'Relacionamento', icone: '🤝',
+    cor: '#9b59b6', corBg: 'rgba(155,89,182,0.12)', corBorda: 'rgba(155,89,182,0.35)',
+    itens: [
+      'Evita conversas ou contato com colegas da equipe',
+      'Relata conflitos em casa ou problemas pessoais sérios',
+      'Demonstra desconfiança ou tensão com a liderança',
+      'Faz comentários negativos sobre o trabalho ou empresa',
+    ]
+  }
+];
+
+var NIVEIS = [
+  { label: 'Não observado', valor: 0, cor: '#4a5568', bg: 'rgba(74,85,104,0.3)', txt: '#aaa' },
+  { label: 'Leve',          valor: 1, cor: '#1db96a', bg: 'rgba(29,185,106,0.25)', txt: '#1db96a' },
+  { label: 'Moderado',      valor: 2, cor: '#f5a623', bg: 'rgba(245,166,35,0.25)', txt: '#f5a623' },
+  { label: 'Grave',         valor: 3, cor: '#e53e3e', bg: 'rgba(229,62,62,0.25)', txt: '#e53e3e' },
+];
+
+var state = {
+  catAtual: 0,
+  respostas: {},
+  dados: { nome:'', cargo:'', setor:'', mestre:'' }
+};
+
+// ===== INIT =====
+document.addEventListener('DOMContentLoaded', function() {
+  var d = new Date();
+  document.getElementById('dataHoje').textContent =
+    d.toLocaleDateString('pt-BR', { day:'2-digit', month:'2-digit', year:'numeric' });
+
+  ['nome','mestre'].forEach(function(id) {
+    document.getElementById(id).addEventListener('input', checarCampos);
+  });
+});
+
+function checarCampos() {
+  var nome = document.getElementById('nome').value.trim();
+  var mestre = document.getElementById('mestre').value.trim();
+  document.getElementById('btnIniciar').disabled = !(nome && mestre);
+}
+
+// ===== NAVEGAÇÃO =====
+function mostrarTela(id) {
+  document.querySelectorAll('.tela').forEach(function(t){ t.classList.remove('ativa'); });
+  document.getElementById(id).classList.add('ativa');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function iniciar() {
+  state.dados.nome   = document.getElementById('nome').value.trim();
+  state.dados.cargo  = document.getElementById('cargo').value.trim();
+  state.dados.setor  = document.getElementById('setor').value.trim();
+  state.dados.mestre = document.getElementById('mestre').value.trim();
+  state.catAtual = 0;
+  state.respostas = {};
+  renderCategoria();
+  mostrarTela('tela-avaliacao');
+}
+
+function renderCategoria() {
+  var cat = CATEGORIAS[state.catAtual];
+  var total = CATEGORIAS.length;
+
+  // header
+  document.getElementById('cat-icon').textContent = cat.icone;
+  document.getElementById('cat-titulo').textContent = cat.nome;
+  var ch = document.getElementById('cat-header');
+  ch.style.background = cat.corBg;
+  ch.style.borderColor = cat.corBorda;
+
+  // progresso
+  document.getElementById('prog-texto').textContent = 'Categoria ' + (state.catAtual+1) + ' de ' + total;
+  atualizarProgresso();
+
+  // indicadores
+  var lista = document.getElementById('indicadores-lista');
+  lista.innerHTML = '';
+  cat.itens.forEach(function(texto, idx) {
+    var id = 'c' + state.catAtual + 'i' + idx;
+    var card = document.createElement('div');
+    card.className = 'indicador-card';
+    card.id = 'card-' + id;
+    card.style.borderColor = 'rgba(255,255,255,0.1)';
+
+    var p = document.createElement('p');
+    p.className = 'indicador-texto';
+    p.textContent = texto;
+    card.appendChild(p);
+
+    var opcoes = document.createElement('div');
+    opcoes.className = 'opcoes';
+    NIVEIS.forEach(function(n) {
+      var btn = document.createElement('button');
+      btn.className = 'opcao-btn';
+      btn.textContent = n.label;
+      btn.style.borderColor = 'rgba(255,255,255,0.12)';
+      btn.style.background = 'rgba(255,255,255,0.04)';
+      btn.style.color = '#aaa';
+      btn.onclick = function() { selecionar(id, n.valor, cat, idx); };
+      btn.id = 'opcao-' + id + '-' + n.valor;
+      opcoes.appendChild(btn);
+    });
+
+    card.appendChild(opcoes);
+    lista.appendChild(card);
+
+    // restaurar se já respondido
+    if (state.respostas[id] !== undefined) {
+      aplicarSelecao(id, state.respostas[id], cat);
+    }
+  });
+
+  checarProximo();
+}
+
+function selecionar(id, valor, cat, idx) {
+  state.respostas[id] = valor;
+  aplicarSelecao(id, valor, cat);
+  atualizarProgresso();
+  checarProximo();
+}
+
+function aplicarSelecao(id, valor, cat) {
+  var n = NIVEIS[valor];
+  var card = document.getElementById('card-' + id);
+  if (card) {
+    card.style.borderColor = n.valor > 0 ? n.cor + '66' : 'rgba(255,255,255,0.1)';
+    card.style.background = n.valor > 0 ? n.bg : 'var(--card)';
+  }
+  NIVEIS.forEach(function(nv) {
+    var btn = document.getElementById('opcao-' + id + '-' + nv.valor);
+    if (!btn) return;
+    if (nv.valor === valor) {
+      btn.style.background = nv.cor;
+      btn.style.borderColor = nv.cor;
+      btn.style.color = '#fff';
+      btn.style.fontWeight = '700';
+    } else {
+      btn.style.background = 'rgba(255,255,255,0.04)';
+      btn.style.borderColor = 'rgba(255,255,255,0.12)';
+      btn.style.color = '#888';
+      btn.style.fontWeight = '400';
+    }
+  });
+}
+
+function atualizarProgresso() {
+  var totalItens = CATEGORIAS.reduce(function(a,c){ return a + c.itens.length; }, 0);
+  var respondidos = Object.keys(state.respostas).length;
+  document.getElementById('prog-resp').textContent = respondidos + ' / ' + totalItens + ' respondidos';
+  var pct = (state.catAtual / CATEGORIAS.length) * 100;
+  document.getElementById('barra-fill').style.width = pct + '%';
+}
+
+function checarProximo() {
+  var cat = CATEGORIAS[state.catAtual];
+  var todos = cat.itens.every(function(_, idx) {
+    return state.respostas['c' + state.catAtual + 'i' + idx] !== undefined;
+  });
+  var btn = document.getElementById('btnProximo');
+  btn.disabled = !todos;
+  if (state.catAtual === CATEGORIAS.length - 1) {
+    btn.textContent = todos ? 'Ver Resultado →' : 'Próxima Categoria →';
+  } else {
+    btn.textContent = todos ? 'Próxima Categoria →' : 'Próxima Categoria →';
+  }
+}
+
+function proximo() {
+  if (state.catAtual < CATEGORIAS.length - 1) {
+    state.catAtual++;
+    renderCategoria();
+    window.scrollTo({top:0});
+  } else {
+    mostrarResultado();
+  }
+}
+
+// ===== RESULTADO =====
+function calcularRisco() {
+  var totalItens = CATEGORIAS.reduce(function(a,c){ return a + c.itens.length; }, 0);
+  var maxPts = totalItens * 3;
+  var pts = Object.values(state.respostas).reduce(function(a,v){ return a+v; }, 0);
+  var pct = pts / maxPts;
+  var nivel;
+  if (pct === 0)      nivel = { label:'Sem Risco Identificado', emoji:'✅', cor:'#1db96a', bg:'rgba(29,185,106,0.12)', borda:'rgba(29,185,106,0.4)', acao:'Nenhum indicador identificado. Continue o monitoramento normal da equipe.' };
+  else if (pct<=0.3)  nivel = { label:'Risco Baixo', emoji:'⚡', cor:'#1db96a', bg:'rgba(29,185,106,0.12)', borda:'rgba(29,185,106,0.4)', acao:'Mantenha atenção ao trabalhador e, se possível, converse informalmente para entender como ele está.' };
+  else if (pct<=0.6)  nivel = { label:'Risco Moderado', emoji:'⚠️', cor:'#f5a623', bg:'rgba(245,166,35,0.10)', borda:'rgba(245,166,35,0.4)', acao:'<strong>Registre e encaminhe ao setor de SST/RH.</strong> O trabalhador precisa de acompanhamento.' };
+  else                nivel = { label:'Risco Alto', emoji:'🚨', cor:'#e53e3e', bg:'rgba(229,62,62,0.12)', borda:'rgba(229,62,62,0.5)', acao:'<strong>Encaminhe IMEDIATAMENTE ao RH/SST.</strong> Não deixe o trabalhador exposto. Aja agora.' };
+  return { nivel: nivel, pts: pts, max: maxPts };
+}
+
+function mostrarResultado() {
+  var r = calcularRisco();
+  var n = r.nivel;
+
+  var rc = document.getElementById('risco-card');
+  rc.style.background = n.bg;
+  rc.style.borderColor = n.borda;
+
+  document.getElementById('risco-emoji').textContent = n.emoji;
+  document.getElementById('risco-label').style.color = n.cor;
+  document.getElementById('risco-label').textContent = n.label;
+  document.getElementById('risco-pts').textContent = 'Pontuação: ' + r.pts + ' / ' + r.max + ' pontos';
+  document.getElementById('risco-acao').innerHTML = '<strong>Ação recomendada:</strong> ' + n.acao;
+
+  // Dados
+  var dados = document.getElementById('dados-resultado');
+  var hoje = new Date().toLocaleDateString('pt-BR');
+  var campos = [
+    ['Trabalhador', state.dados.nome],
+    ['Cargo', state.dados.cargo],
+    ['Setor', state.dados.setor],
+    ['Avaliado por', state.dados.mestre],
+    ['Data', hoje],
+  ];
+  dados.innerHTML = campos.filter(function(c){ return c[1]; }).map(function(c){
+    return '<div class="dado-row"><span class="dado-label">' + c[0] + '</span><span class="dado-valor">' + c[1] + '</span></div>';
+  }).join('');
+
+  // Detalhamento
+  var det = document.getElementById('detalhe-cats');
+  det.innerHTML = '';
+  CATEGORIAS.forEach(function(cat, ci) {
+    var pts = cat.itens.reduce(function(a,_,ii){ return a + (state.respostas['c'+ci+'i'+ii] || 0); }, 0);
+    var max = cat.itens.length * 3;
+    var pct = max > 0 ? (pts/max)*100 : 0;
+    var el = document.createElement('div');
+    el.className = 'det-item';
+    el.innerHTML =
+      '<div class="det-row">' +
+        '<span class="det-nome">' + cat.icone + ' ' + cat.nome + '</span>' +
+        '<span class="det-pts" style="color:' + cat.cor + '">' + pts + '/' + max + '</span>' +
+      '</div>' +
+      '<div class="mini-barra"><div class="mini-fill" style="width:' + pct + '%;background:' + cat.cor + '"></div></div>';
+    det.appendChild(el);
+  });
+
+  // Alertas
+  var alertas = [];
+  CATEGORIAS.forEach(function(cat, ci) {
+    cat.itens.forEach(function(texto, ii) {
+      var v = state.respostas['c'+ci+'i'+ii] || 0;
+      if (v >= 2) alertas.push({ texto: texto, nivel: v });
+    });
+  });
+  var aw = document.getElementById('alertas-wrap');
+  if (alertas.length > 0) {
+    aw.innerHTML = '<div class="alertas-card"><div class="alertas-titulo">⚠️ Sinais que precisam de atenção</div>' +
+      alertas.map(function(a) {
+        var nv = NIVEIS[a.nivel];
+        return '<div class="alerta-item"><span class="nivel-badge" style="background:' + nv.cor + '">' + nv.label + '</span><span style="color:#d8e8f4">' + a.texto + '</span></div>';
+      }).join('') + '</div>';
+  } else {
+    aw.innerHTML = '';
+  }
+
+  mostrarTela('tela-resultado');
+}
+
+function novaAvaliacao() {
+  state.respostas = {};
+  state.catAtual = 0;
+  document.getElementById('nome').value = '';
+  document.getElementById('cargo').value = '';
+  document.getElementById('setor').value = '';
+  document.getElementById('mestre').value = '';
+  checarCampos();
+  mostrarTela('tela-inicio');
+}
+
+function compartilhar() {
+  var r = calcularRisco();
+  var hoje = new Date().toLocaleDateString('pt-BR');
+  var texto =
+    '📡 CONEXÃO SEGURA · RADAR PSICOSSOCIAL\n' +
+    '─────────────────────────────\n' +
+    '👤 Trabalhador: ' + state.dados.nome + '\n' +
+    (state.dados.cargo ? '💼 Cargo: ' + state.dados.cargo + '\n' : '') +
+    (state.dados.setor ? '🏭 Setor: ' + state.dados.setor + '\n' : '') +
+    '👷 Avaliado por: ' + state.dados.mestre + '\n' +
+    '📅 Data: ' + hoje + '\n' +
+    '─────────────────────────────\n' +
+    r.nivel.emoji + ' RESULTADO: ' + r.nivel.label.toUpperCase() + '\n' +
+    '📊 Pontuação: ' + r.pts + '/' + r.max + '\n' +
+    '─────────────────────────────\n' +
+    '✅ Encaminhar ao RH/SST conforme protocolo.\n' +
+    '#ConexaoSegura #RadarPsicossocial #RioAve';
+
+  if (navigator.share) {
+    navigator.share({ title: 'Radar Psicossocial · ' + state.dados.nome, text: texto })
+      .catch(function(){});
+  } else {
+    navigator.clipboard.writeText(texto).then(function() {
+      mostrarToast('✅ Resultado copiado! Cole no WhatsApp ou e-mail.');
+    }).catch(function() {
+      mostrarToast('Use o botão Imprimir do navegador para salvar.');
+    });
+  }
+}
+
+function mostrarToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 3200);
+}
+</script>
+</body>
+</html>
